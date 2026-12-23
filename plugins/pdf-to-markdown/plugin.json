@@ -18,7 +18,9 @@
         "longDescription": "Convert an accessible, text-based PDF into a downloadable Markdown file using MarkItDown. Checks runtime prerequisites and verifies extracted text before reporting success. Image-only PDFs may require OCR. Requires a compatible code execution environment; package installation and network access may be restricted.",
         "shortDescription": "PDF to Markdown",
         "websiteURL": "https://www.thediar.com/",
-        "supportURL": "https://www.thediar.com/es/contact/"
+        "supportURL": "https://www.thediar.com/es/contact/",
+        "privacyPolicyURL": "https://www.thediar.com/es/legal/",
+        "termsOfServiceURL": "https://www.thediar.com/es/legal/"
       },
       "publication": {
         "countries": [],
