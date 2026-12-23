@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a portable plugin ZIP from shared repository skills (Python 3.10+)."""
+"""Build a portable plugin ZIP from a repository of shared skills."""
 
 import argparse
 import copy
@@ -10,7 +10,6 @@ import struct
 import sys
 import zipfile
 
-REPO = Path(__file__).resolve().parents[1]
 
 
 def contained(base, relative):
@@ -33,10 +32,11 @@ def check_png(data):
         raise ValueError('Icon must be square, 256–4096 px and at most 5 MiB')
 
 
-def build(name, destination, icon=None, draft=False):
+def build(name, destination, icon=None, draft=False, repo=None):
+    repo = (repo or Path.cwd()).resolve()
     if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', name):
         raise ValueError('Expected a lowercase plugin directory name')
-    root = contained(REPO, f'plugins/{name}')
+    root = contained(repo, f'plugins/{name}')
     manifest = json.loads((root / 'plugin.json').read_text())
     config = json.loads((root / 'build.json').read_text())
     if manifest.get('name') != name:
@@ -58,7 +58,7 @@ def build(name, destination, icon=None, draft=False):
         raise ValueError('Unsupported listing category')
     files = {}
     for skill_name, source in config['skills'].items():
-        skill_root = contained(REPO, source)
+        skill_root = contained(repo, source)
         frontmatter = (skill_root / 'SKILL.md').read_text()
         if not frontmatter.startswith('---\n') or f'\nname: {skill_name}\n' not in frontmatter or '\ndescription: ' not in frontmatter:
             raise ValueError(f'Invalid skill frontmatter: {skill_name}')
@@ -121,12 +121,13 @@ def build(name, destination, icon=None, draft=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('plugin')
-    parser.add_argument('--output-dir', type=Path, default=REPO / 'dist')
+    parser.add_argument('--repo', type=Path, default=Path.cwd(), help='Repository containing plugins/ and shared skills (default: current directory)')
+    parser.add_argument('--output-dir', type=Path, help='ZIP output directory (default: <repo>/dist)')
     parser.add_argument('--icon', type=Path, help='Original PNG; use to supply an asset not yet committed')
     parser.add_argument('--draft', action='store_true', help='Omit missing icon references; output remains incomplete for submission')
     args = parser.parse_args()
     try:
-        print(build(args.plugin, args.output_dir, args.icon, args.draft))
+        print(build(args.plugin, args.output_dir or args.repo / 'dist', args.icon, args.draft, args.repo))
         if args.draft:
             print('DRAFT: not submission-ready; check the plugin README.', file=sys.stderr)
     except (ValueError, KeyError, OSError) as exc:

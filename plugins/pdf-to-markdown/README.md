@@ -14,7 +14,7 @@ Convert accessible, text-based PDFs to Markdown with MarkItDown. Requires a comp
 Run from the repository root:
 
 ```bash
-python3 scripts/build_plugin.py pdf-to-markdown
+uv run --project tools/plugin-builder build-plugin pdf-to-markdown
 ```
 
 The ZIP includes the portable manifest, a synchronized generated compatibility manifest, the original icon and the shared skill. The build refuses missing icons and existing output files. It never uploads or publishes anything.
@@ -22,7 +22,7 @@ The ZIP includes the portable manifest, a synchronized generated compatibility m
 Until the original icon is available, a clearly named preparation archive can be generated with:
 
 ```bash
-python3 scripts/build_plugin.py pdf-to-markdown --draft
+uv run --project tools/plugin-builder build-plugin pdf-to-markdown --draft
 ```
 
 Draft mode omits references to missing assets. It does not substitute a different icon or make the package ready for submission.
