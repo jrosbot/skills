@@ -3,6 +3,7 @@
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -42,6 +43,10 @@ class Conversion(unittest.TestCase):
         root.mkdir()
         source, output = root / "input document.pdf", root / "output document.md"
         source.write_bytes(data)
+        validator = Path(__file__).resolve().parents[1] / ".agents/skills/convert-pdf-to-markdown/scripts/check_pdf.py"
+        validation = subprocess.run([sys.executable, str(validator), str(source)], text=True, capture_output=True, timeout=30)
+        if validation.returncode:
+            return validation, output
         result = subprocess.run(
             [self.converter, str(source), "-o", str(output)],
             text=True, capture_output=True, timeout=90,
@@ -61,9 +66,10 @@ class Conversion(unittest.TestCase):
         self.assertEqual(output.read_text().strip(), "")
 
     def test_corrupt_pdf_fails(self):
-        result, _ = self.convert(b"%PDF-1.4\nThis is not a valid PDF.\n")
+        result, output = self.convert(b"%PDF-1.4\nThis is not a valid PDF.\n")
         self.assertNotEqual(result.returncode, 0)
-        self.assertTrue(result.stderr.strip())
+        self.assertIn("Cannot read PDF structure", result.stderr)
+        self.assertFalse(output.exists())
 
 
 if __name__ == "__main__":
