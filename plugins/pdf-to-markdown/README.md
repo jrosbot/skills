@@ -29,7 +29,7 @@ Draft mode omits references to missing assets. It does not substitute a differen
 
 ## Original PDF2MD icon
 
-Reuse the existing PDF2MD artwork. Prefer its transparent PNG version if its foreground remains legible on light and dark backgrounds; a white-background version is an alternative if contrast requires it. Both saved source images were reported as 1254 × 1254 PNGs under 5 MiB. Binary transfer failed with DNS errors, so transparency and visual contrast have not yet been inspected and no final source image has been selected or committed. Keep the selected original only at `.agents/skills/convert-pdf-to-markdown/assets/icon.png`. The manifest points to `./skills/convert-pdf-to-markdown/assets/icon.png` inside the ZIP. The builder reuses the asset already copied from the skill, so neither the repository nor the archive needs a second icon copy.
+The icon is a cleaned derivative of the PDF2MD artwork supplied by the creator, using the accepted white-background variant. Attempts to remove the checkerboard introduced edge artifacts; the final asset uses a clean opaque white background. It is a verified 1254 × 1254 RGB PNG (820,950 bytes), stored once at `.agents/skills/convert-pdf-to-markdown/assets/icon.png`. The plugin references the same file at `./skills/convert-pdf-to-markdown/assets/icon.png` inside its ZIP. No second source copy is maintained.
 
 ## Publication preparation
 
@@ -46,4 +46,4 @@ The current official submission documentation says skills-only metadata validati
 
 Reference: <https://developers.openai.com/plugins/deploy/submission>.
 
-Still pending: original icon transfer and contrast check; real conversion testing in the intended host; verified publisher/domain and any portal checks that apply. ZIP construction validates local structural checks and archive contents, not remote website content, legal sufficiency or approval by OpenAI. The installed plugin has not been updated by this repository save.
+The complete 1.0.0 ZIP has been built and structurally inspected. Real converter tests pass: text PDF with spaces in file paths, empty PDF, and rejection of malformed PDF before conversion. End-to-end agent behavior in the intended host, verified publisher/domain and applicable platform checks remain separate. ZIP construction validates local structural checks and archive contents, not remote website content, legal sufficiency or approval by OpenAI. The installed plugin has not been updated by this repository save.

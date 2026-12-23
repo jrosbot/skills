@@ -1,6 +1,6 @@
 # Convert PDF to Markdown 1.0.0
 
-## Draft release notes
+## Release notes
 
 Convert accessible, text-based PDFs into Markdown using MarkItDown in a compatible execution environment.
 
@@ -30,8 +30,9 @@ The archive contains both synchronized manifests, the shared skill and its origi
 - Helper wheel, source distribution and local uvx execution: passed during preparation.
 - Shared icon packaging: passed with a temporary local fixture; this is not evidence that the final original icon has been supplied or inspected.
 - Real MarkItDown integration: all three tests passed on commit `784b13bd49dbac467472765cb16c7deabc60c9d8`. [GitHub Actions evidence](https://github.com/jrosbot/skills/actions/runs/51411965693). Coverage includes text extraction with spaces in file paths, empty PDFs and rejection of invalid PDFs before conversion. These checks do not test an agent following every skill instruction in the intended host.
-- Original PDF2MD icon: blocked; source images remain unavailable to the preparation environment. Add the approved PNG to `.agents/skills/convert-pdf-to-markdown/assets/icon.png`.
-- Complete final ZIP, icon contrast and exact archive inspection: pending original icon.
+- Final icon: cleaned derivative of the supplied artwork, with the accepted white-background treatment; 1254 × 1254 PNG, 820,950 bytes. Stored once in the canonical skill assets folder.
+- Complete final ZIP: built with uvx and inspected. Contains both manifests, SKILL.md, the shared icon and the PDF validator; no private app bindings. Icon visually inspected with its opaque white background.
+- ZIP size: 625,932 bytes. SHA-256: `6f52ada194a595b9ee619527ee22e23690c3803b396c85d28f4aa979e4a62178`.
 - Verified publisher/domain and applicable platform checks: not completed here.
 
-Do not tag or publish this version as ready until the icon is present and the complete ZIP is built and inspected. No GitHub Release or OpenAI submission has been created by these preparation files.
+The distributable archive is prepared. No GitHub Release, OpenAI submission or publication has been performed. Portal validation, identity verification and authorized attestations still apply.

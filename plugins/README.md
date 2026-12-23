@@ -4,7 +4,7 @@ Versioned plugin source and publication metadata. Shared skills stay in `.agents
 
 | Plugin | Version | State |
 | --- | --- | --- |
-| [Convert PDF to Markdown](pdf-to-markdown/) | 1.0.0 | Preparation; original PDF2MD icon transfer pending |
+| [Convert PDF to Markdown](pdf-to-markdown/) | 1.0.0 | 1.0.0 ZIP prepared; platform submission pending |
 
 Build with uv:
 
