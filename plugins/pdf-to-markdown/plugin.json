@@ -1,0 +1,41 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "author": {
+    "email": "jordi@ducks-in-a-row.es",
+    "name": "The ducks in a row"
+  },
+  "description": "Convert readable PDF files to Markdown using MarkItDown in a supported execution environment.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "capabilities": [],
+        "category": "Productivity",
+        "composerIcon": "./assets/icon.png",
+        "defaultPrompt": "Convert the PDF I attach into a Markdown file.",
+        "developerName": "The ducks in a row",
+        "displayName": "Convert PDF to Markdown",
+        "logo": "./assets/icon.png",
+        "longDescription": "Convert an accessible, text-based PDF into a downloadable Markdown file using MarkItDown. Checks runtime prerequisites and verifies extracted text before reporting success. Image-only PDFs may require OCR. Requires a compatible code execution environment; package installation and network access may be restricted.",
+        "shortDescription": "PDF to Markdown",
+        "websiteURL": "https://www.thediar.com/",
+        "supportURL": "https://www.thediar.com/es/contact/"
+      },
+      "publication": {
+        "countries": [],
+        "release_notes": "Initial release. Convert accessible, text-based PDFs to Markdown with MarkItDown, check runtime prerequisites, avoid overwriting existing files, and verify extracted text."
+      },
+      "review": {
+        "prompts": [
+          "Convert the attached text-based PDF to a Markdown file.",
+          "Convert this PDF and save the Markdown to the output path I provide.",
+          "Explain what is needed if this scanned PDF cannot be converted to text."
+        ],
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments."
+      }
+    }
+  },
+  "name": "pdf-to-markdown",
+  "repository": "https://github.com/jrosbot/skills",
+  "version": "1.0.0"
+}
