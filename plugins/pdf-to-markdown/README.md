@@ -29,7 +29,7 @@ Draft mode omits references to missing assets. It does not substitute a differen
 
 ## Original PDF2MD icon
 
-Reuse the existing PDF2MD artwork. Prefer its transparent PNG version if its foreground remains legible on light and dark backgrounds; a white-background version is an alternative if contrast requires it. Both saved source images were reported as 1254 × 1254 PNGs under 5 MiB. Binary transfer failed with DNS errors, so transparency and visual contrast have not yet been inspected and no final source image has been selected or committed. Add the selected original to `assets/icon.png` before the normal build.
+Reuse the existing PDF2MD artwork. Prefer its transparent PNG version if its foreground remains legible on light and dark backgrounds; a white-background version is an alternative if contrast requires it. Both saved source images were reported as 1254 × 1254 PNGs under 5 MiB. Binary transfer failed with DNS errors, so transparency and visual contrast have not yet been inspected and no final source image has been selected or committed. Keep the selected original only at `.agents/skills/convert-pdf-to-markdown/assets/icon.png`. The manifest points to `./skills/convert-pdf-to-markdown/assets/icon.png` inside the ZIP. The builder reuses the asset already copied from the skill, so neither the repository nor the archive needs a second icon copy.
 
 ## Publication preparation
 

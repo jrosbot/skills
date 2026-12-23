@@ -12,4 +12,4 @@ Build with Python 3.10 or later:
 python3 scripts/build_plugin.py pdf-to-markdown
 ```
 
-Every plugin directory contains its portable `plugin.json`, a `build.json` mapping to the shared skills, and assets. The compatibility manifest and `skills/` in the ZIP are generated; do not maintain a second copy.
+Every plugin directory contains its portable `plugin.json`, a `build.json` mapping to the shared skills, and any plugin-specific assets. Shared icons live with their skill and are referenced at their packaged `./skills/<name>/assets/` path. The compatibility manifest and `skills/` in the ZIP are generated; do not maintain a second copy.

@@ -10,11 +10,11 @@
       "interface": {
         "capabilities": [],
         "category": "Productivity",
-        "composerIcon": "./assets/icon.png",
+        "composerIcon": "./skills/convert-pdf-to-markdown/assets/icon.png",
         "defaultPrompt": "Convert the PDF I attach into a Markdown file.",
         "developerName": "The ducks in a row",
         "displayName": "Convert PDF to Markdown",
-        "logo": "./assets/icon.png",
+        "logo": "./skills/convert-pdf-to-markdown/assets/icon.png",
         "longDescription": "Convert an accessible, text-based PDF into a downloadable Markdown file using MarkItDown. Checks runtime prerequisites and verifies extracted text before reporting success. Image-only PDFs may require OCR. Requires a compatible code execution environment; package installation and network access may be restricted.",
         "shortDescription": "PDF to Markdown",
         "websiteURL": "https://www.thediar.com/",

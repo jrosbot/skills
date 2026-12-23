@@ -76,15 +76,22 @@ def build(name, destination, icon=None, draft=False):
         reference = interface.get(key)
         if not reference:
             continue
-        file = Path(icon) if icon and key in {'logo', 'composerIcon'} else contained(root, reference)
-        if not file.is_file():
-            if draft:
-                del interface[key]
-                continue
-            raise ValueError(f'Missing icon: {file}. Supply the original with --icon, or use --draft for an incomplete archive.')
-        data = file.read_bytes()
+        packaged_path = Path(reference).as_posix()
+        contained(root, reference)  # Validate the archive path even for shared assets.
+        if icon and key in {'logo', 'composerIcon'}:
+            data = Path(icon).read_bytes()
+        elif packaged_path in files:
+            data = files[packaged_path]  # Reuse an asset already copied from its skill.
+        else:
+            file = contained(root, reference)
+            if not file.is_file():
+                if draft:
+                    del interface[key]
+                    continue
+                raise ValueError(f'Missing icon: {reference}. Add it to the shared skill, supply --icon, or use --draft for an incomplete archive.')
+            data = file.read_bytes()
         check_png(data)
-        files[Path(reference).as_posix().removeprefix('./')] = data
+        files[packaged_path] = data
     legacy = {key: copy.deepcopy(manifest[key]) for key in ['name', 'version', 'description', 'author', 'repository'] if key in manifest}
     legacy['skills'] = './skills'
     legacy['interface'] = copy.deepcopy(interface)
