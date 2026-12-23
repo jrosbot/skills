@@ -37,8 +37,10 @@ The manifest includes the confirmed publisher name, unrestricted country targeti
 
 - Website: <https://www.thediar.com/> (currently redirects to the corporate homepage; dedicated plugin information would improve it).
 - Support: <https://www.thediar.com/es/contact/> (page and contact details checked; message delivery not tested).
-- Privacy: the existing corporate legal page has not been verified to cover this plugin's actual file processing. No privacy URL has been invented.
-- Terms: plugin-specific coverage has not been established. No terms URL has been invented.
+- Privacy: <https://www.thediar.com/es/legal/>.
+- Terms: <https://www.thediar.com/es/legal/>.
+
+The creator selected the same public legal page for both fields. Both values are recorded in the manifest. The page was accessible during preparation; this verifies the destination, not a legal determination about the sufficiency of its content.
 
 The current official submission documentation says skills-only metadata validation does not require all four listing URLs. The earlier preparation workflow asked for all four; do not describe the missing legal URLs as an established skills-only schema error. Complete truthful policy coverage where applicable rather than reusing unrelated pages.
 
