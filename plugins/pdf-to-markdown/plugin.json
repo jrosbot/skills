@@ -4,7 +4,7 @@
     "email": "jordi@ducks-in-a-row.es",
     "name": "The ducks in a row"
   },
-  "description": "Convert readable PDF files to Markdown using MarkItDown in a supported execution environment.",
+  "description": "Convert text-based PDFs to Markdown with the existing PDF2MD MCP service, or locally with MarkItDown.",
   "extensions": {
     "com.openai": {
       "interface": {
@@ -15,7 +15,7 @@
         "developerName": "The ducks in a row",
         "displayName": "Convert PDF to Markdown",
         "logo": "./skills/convert-pdf-to-markdown/assets/icon.png",
-        "longDescription": "Convert an accessible, text-based PDF into a downloadable Markdown file using MarkItDown. Checks runtime prerequisites and verifies extracted text before reporting success. Image-only PDFs may require OCR. Requires a compatible code execution environment; package installation and network access may be restricted.",
+        "longDescription": "Convert text-based PDFs to Markdown through the connected PDF2MD service hosted on ChatGPT Sites. The PDF is sent to PDF2MD for processing; sign-in and host file-transfer support are required. The skill also supports local conversion with MarkItDown in a compatible execution environment. Neither route performs OCR.",
         "shortDescription": "PDF to Markdown",
         "websiteURL": "https://www.thediar.com/",
         "supportURL": "https://www.thediar.com/es/contact/",
@@ -24,7 +24,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "Request the validator dependency explicitly with uv run --with pdfminer-six and MarkItDown's PDF extra with uvx --from markitdown[pdf]. Test both commands in isolated environments without preinstalled converter dependencies."
+        "release_notes": "Connect the existing PDF2MD MCP endpoint and add a connected-tool workflow while preserving the explicit uv/uvx local conversion commands. Keep the existing 1024-pixel icon."
       },
       "review": {
         "prompts": [
@@ -39,5 +39,5 @@
   },
   "name": "pdf-to-markdown",
   "repository": "https://github.com/jrosbot/skills",
-  "version": "1.0.1"
+  "version": "1.1.0"
 }

@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import struct
 import sys
+from urllib.parse import urlsplit
 import zipfile
 
 
@@ -57,6 +58,21 @@ def build(name, destination, icon=None, draft=False, repo=None):
     if interface.get('category') not in {'Business & Operations', 'Communication', 'Creativity', 'Data & Analytics', 'Developer Tools', 'Education & Research', 'Entertainment', 'Finance', 'Healthcare', 'Other', 'Productivity', 'Scientific Research', 'Security', 'Travel'}:
         raise ValueError('Unsupported listing category')
     files = {}
+    mcp_file = contained(root, 'mcp.json')
+    if mcp_file.is_file():
+        mcp = json.loads(mcp_file.read_text())
+        if mcp.get('$schema') != 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json':
+            raise ValueError('Unexpected MCP schema')
+        servers = mcp.get('mcpServers')
+        if not isinstance(servers, dict) or not servers:
+            raise ValueError('Expected at least one MCP server')
+        for server in servers.values():
+            url = urlsplit(server.get('url', ''))
+            if server.get('type') != 'streamable-http' or url.scheme != 'https' or not url.hostname or url.username or url.password or url.fragment:
+                raise ValueError('Expected a remote HTTPS MCP endpoint without embedded credentials')
+            if server.get('headers') or server.get('env'):
+                raise ValueError('Do not package MCP headers or environment credentials')
+        files['mcp.json'] = mcp_file.read_bytes()
     for skill_name, source in config['skills'].items():
         skill_root = contained(repo, source)
         frontmatter = (skill_root / 'SKILL.md').read_text()

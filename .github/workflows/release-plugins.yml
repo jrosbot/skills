@@ -6,7 +6,7 @@ on:
       tag:
         description: "Release tag for the plugin bundle"
         required: true
-        default: "v1.0.1"
+        default: "v1.1.0"
         type: string
       publish:
         description: "Publish the GitHub Release after attaching its assets"
@@ -64,7 +64,7 @@ jobs:
           fi
       - name: Test PDF conversion
         if: ${{ hashFiles('tests/test_pdf_to_markdown.py') != '' }}
-        run: uv run --no-project --python 3.12 python -m unittest discover -s tests -p test_pdf_to_markdown.py -v
+        run: uv run --no-project --python 3.12 python -m unittest discover -s tests -p 'test_*.py' -v
       - name: Build every plugin
         shell: bash
         run: |

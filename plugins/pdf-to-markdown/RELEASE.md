@@ -1,26 +1,21 @@
-# Convert PDF to Markdown 1.0.1
+# Convert PDF to Markdown 1.1.0 — development draft
 
 ## Changes
 
-- Resize the shared plugin icon to 1024 × 1024 pixels (553,470 bytes) and enforce the upload portal's 1024-pixel / 1 MiB limits in the builder.
+- Connect the existing PDF2MD MCP service at `https://pdf2md.the-ducks-in-0685.chatgpt.site/mcp`.
+- Guide agents through the connected `convert_pdf_to_markdown` tool and host-supported file transfer.
+- Preserve the local MarkItDown workflow and its explicit uv/uvx dependencies.
+- Include MCP configuration in ZIPs and reject embedded credentials and fixed authorization headers.
+- Preserve the 1024 × 1024 icon, publisher identity, countries and commerce settings.
 
-- Request the PDF validator's dependency explicitly in its command: `uv run --no-project --with pdfminer-six python ...`.
-- Keep the validator as plain Python, without inline dependency metadata. Execute conversion with `uvx --from "markitdown[pdf]" markitdown`. Both commands provision isolated dependencies instead of assuming global packages exist.
-- Store distributable source at `skills/convert-pdf-to-markdown/` for automatic `gh skill install` discovery.
-- Ignore local `.agents/` and `.claude/` installations and configuration.
-- Preserve the existing skill-relative asset and script paths inside the plugin ZIP.
+## Verification
 
-## Distribution
+A synthetic PDF containing `PDF2MD MCP integration check` was converted through the already-connected PDF2MD tool, which returned that text as Markdown. This verifies the existing connected tool, not a fresh installation from this ZIP or access by external/Free users. Automated package checks verify the archive and endpoint credential handling.
 
-Release asset: `pdf-to-markdown-1.0.1.zip`.
-Checksums are recorded in the release's `SHA256SUMS` asset.
+## Public submission gaps
 
-The release workflow tests the actual isolated commands and builds every plugin before attaching assets to a draft release. Publication requires separate authorization. Consult the release's `SHA256SUMS` and workflow result for the final evidence. The 1.0.0 release and its assets remain unchanged.
+The Site reports the MCP endpoint and OAuth resource, but the OAuth authorization, token and client-registration metadata have not been retrieved and verified. Do not invent these URLs or declare the server unauthenticated. The portable configuration records OAuth as the authentication type and relies on host discovery for runtime connection; it is not complete public-submission authentication metadata.
 
-Install the skill independently of the plugin:
+MCP review cases, a recorded demo and service-specific policy coverage must also be completed before submission. No new OpenAI Platform submission has been created. The Site's source, canonical App/plugin, deployment and audience are unchanged.
 
-```bash
-gh skill install jrosbot/skills convert-pdf-to-markdown --agent codex --scope user --pin v1.0.1
-```
-
-The plugin ZIP is intended for upload to OpenAI Platform. Platform validation, verified publisher/domain and authorized attestations are separate; no OpenAI submission or publication has been performed.
+The public 1.0.1 release remains available and unchanged. This 1.1.0 release is prepared as a draft.
