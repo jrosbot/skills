@@ -16,7 +16,7 @@ gh skill install jrosbot/skills convert-pdf-to-markdown@main --agent codex --sco
 
 Install every skill with `--all`, or select another host with `--agent`. After release 1.0.1 is published, omit `@main` to use the latest release, or pin it with `--pin v1.0.1`. Version 1.0.0 used the older hidden source layout.
 
-`skills/` is the canonical distributable source. Local `.agents/` and `.claude/` folders are ignored by Git and can hold host-specific installations and configuration while developing; they are not the source catalog.
+`skills/` is the canonical distributable source. You can add `.agents/` and `.claude/` to your project's `.gitignore` if you want to keep local skill installations and host-specific configuration out of version control.
 
 Build a plugin ZIP:
 
