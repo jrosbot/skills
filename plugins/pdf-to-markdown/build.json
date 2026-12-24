@@ -1,5 +1,5 @@
 {
   "skills": {
-    "convert-pdf-to-markdown": ".agents/skills/convert-pdf-to-markdown"
+    "convert-pdf-to-markdown": "skills/convert-pdf-to-markdown"
   }
 }

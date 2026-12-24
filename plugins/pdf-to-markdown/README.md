@@ -6,8 +6,8 @@ Convert accessible, text-based PDFs to Markdown with MarkItDown. Requires a comp
 
 ## Source and packaging
 
-- Canonical skill: [`../../.agents/skills/convert-pdf-to-markdown/SKILL.md`](../../.agents/skills/convert-pdf-to-markdown/SKILL.md).
-- Plugin identity: `pdf-to-markdown`, version `1.0.0`.
+- Canonical skill: [`../../skills/convert-pdf-to-markdown/SKILL.md`](../../skills/convert-pdf-to-markdown/SKILL.md).
+- Plugin identity: `pdf-to-markdown`, version `1.0.1`.
 - Desired publisher: The ducks in a row; the portal's verified identity remains to be checked.
 - Availability: all available countries (`publication.countries: []`).
 - Payments and purchases: none (`review.commerce: false`).
@@ -31,7 +31,7 @@ Draft mode omits references to missing assets. It does not substitute a differen
 
 ## Original PDF2MD icon
 
-The icon is a cleaned derivative of the PDF2MD artwork supplied by the creator, using the accepted white-background variant. Attempts to remove the checkerboard introduced edge artifacts; the final asset uses a clean opaque white background. It is a verified 1254 × 1254 RGB PNG (820,950 bytes), stored once at `.agents/skills/convert-pdf-to-markdown/assets/icon.png`. The plugin references the same file at `./skills/convert-pdf-to-markdown/assets/icon.png` inside its ZIP. No second source copy is maintained.
+The icon is a cleaned derivative of the PDF2MD artwork supplied by the creator, using the accepted white-background variant. Attempts to remove the checkerboard introduced edge artifacts; the final asset uses a clean opaque white background. It is a verified 1254 × 1254 RGB PNG (820,950 bytes), stored once at `skills/convert-pdf-to-markdown/assets/icon.png`. The plugin references the same file at `./skills/convert-pdf-to-markdown/assets/icon.png` inside its ZIP. No second source copy is maintained.
 
 ## Publication preparation
 

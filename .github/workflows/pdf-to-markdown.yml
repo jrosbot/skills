@@ -4,14 +4,14 @@ on:
   push:
     branches: [main]
     paths:
-      - ".agents/skills/convert-pdf-to-markdown/**"
+      - "skills/convert-pdf-to-markdown/**"
       - "plugins/pdf-to-markdown/**"
       - "tools/plugin-builder/**"
       - "tests/test_pdf_to_markdown.py"
       - ".github/workflows/pdf-to-markdown.yml"
   pull_request:
     paths:
-      - ".agents/skills/convert-pdf-to-markdown/**"
+      - "skills/convert-pdf-to-markdown/**"
       - "plugins/pdf-to-markdown/**"
       - "tools/plugin-builder/**"
       - "tests/test_pdf_to_markdown.py"
@@ -33,10 +33,10 @@ jobs:
       - name: Test real PDF conversions
         run: uv run --no-project --python 3.12 python -m unittest discover -s tests -p test_pdf_to_markdown.py -v
       - name: Build complete plugin ZIP
-        if: ${{ hashFiles('.agents/skills/convert-pdf-to-markdown/assets/icon.png') != '' }}
+        if: ${{ hashFiles('skills/convert-pdf-to-markdown/assets/icon.png') != '' }}
         run: uv run --project tools/plugin-builder build-plugin pdf-to-markdown
       - name: Report missing original icon
-        if: ${{ hashFiles('.agents/skills/convert-pdf-to-markdown/assets/icon.png') == '' }}
+        if: ${{ hashFiles('skills/convert-pdf-to-markdown/assets/icon.png') == '' }}
         run: |
           echo "::warning::Release ZIP blocked: original PDF2MD icon is missing."
           echo "Conversion checks do not establish release readiness. The original icon is still required." >> "$GITHUB_STEP_SUMMARY"

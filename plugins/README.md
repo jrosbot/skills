@@ -1,6 +1,6 @@
 # Plugins
 
-Versioned plugin source and publication metadata. Shared skills stay in `.agents/skills/`; the packaging tool copies them into each distributable ZIP. Generated archives belong in `dist/` or GitHub Releases, not in Git source.
+Versioned plugin source and publication metadata. Shared skills stay in `skills/`; the packaging tool copies them into each distributable ZIP. Generated archives belong in `dist/` or GitHub Releases, not in Git source.
 
 | Plugin | Version | State | Download |
 | --- | --- | --- | --- |
