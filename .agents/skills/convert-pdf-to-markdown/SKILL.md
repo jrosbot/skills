@@ -5,29 +5,27 @@ description: Convert PDF files to Markdown with the markitdown command-line tool
 
 # Convert PDF to Markdown
 
-Convert the user's PDF with `markitdown` and return the generated Markdown file.
+Convert the user's PDF with MarkItDown and return the generated Markdown file.
 
 ## Workflow
 
-1. Find the actual PDF path in the workspace or use the path the user provided. Do not pass placeholder text such as `path-to-file.pdf` to the command. If the PDF is only mentioned but is not accessible, ask the user to attach it or provide an accessible path.
-2. Use the requested output path when provided. Otherwise, write a `.md` file next to the PDF using the same basename. Do not overwrite an existing file: choose the first unused numbered name (for example, `document-1.md`) and report that path.
-3. Check that the input is readable, the output directory is writable, and `uv --version` succeeds. If the default output directory is not writable, choose the task output directory and report it. Run MarkItDown in a one-off environment with its PDF extra and quoted paths:
+1. Find the actual readable PDF in the workspace or use the supplied path. If it is inaccessible, ask for the file or an accessible path. Never use placeholder paths.
+2. Use the requested output path, or a `.md` file next to the PDF with the same basename. Preserve existing files by choosing the first unused numbered name. If that directory is not writable, use the task output directory and report it.
+3. With uv available, validate the PDF first. Resolve the validator relative to this skill directory and substitute the actual input path:
 
    ```bash
-   uv run --no-project --with "markitdown[pdf]" markitdown "/path/to/input.pdf" -o "/path/to/output.md"
+   uv run --no-project --script "/path/to/this-skill/scripts/check_pdf.py" "/path/to/input.pdf"
    ```
 
-   Before conversion, validate the PDF structure in the same environment. Resolve the validator path relative to this skill directory:
+   The validator declares `pdfminer-six` in its inline script metadata. uv installs that dependency in an isolated script environment; no global installation is needed. Stop if validation fails and report the error. MarkItDown can otherwise treat malformed PDFs as plain text and return exit code zero.
+4. Only after validation succeeds, convert with the PDF extra explicitly requested:
 
    ```bash
-   uv run --no-project --with "markitdown[pdf]" python "/path/to/this-skill/scripts/check_pdf.py" "/path/to/input.pdf"
+   uvx --from "markitdown[pdf]" markitdown "/path/to/input.pdf" -o "/path/to/output.md"
    ```
 
-   Run this validation before the MarkItDown command above. Stop if validation fails; request a repaired or readable PDF and report the error. MarkItDown may otherwise accept a malformed PDF through a non-PDF fallback and return exit code zero. With an existing converter or isolated virtual environment, run the validator with that environment's Python before converting. Do not treat a zero converter exit code alone as proof of a valid PDF.
+   uvx installs MarkItDown and its PDF dependencies in an isolated tool environment. Do not rely on an earlier command's installed packages or use plain `uvx markitdown` without the PDF extra. uvx is also available as `uv tool run`. Package downloads may require network access; respect installation permissions and offline restrictions.
 
-   The PDF extra is required for a clean environment. Do not first try plain `uv run markitdown`. `--no-project` avoids changing project dependencies but does not prevent package downloads. Respect the environment's network and installation permissions.
-
-   If `uv` is unavailable, try an existing `markitdown` executable with the same arguments. If none works, and installing Python packages is supported and permitted, use an isolated virtual environment with `python -m pip install "markitdown[pdf]"` (using that environment's Python), then invoke its MarkItDown executable. Do not change global packages or bypass network restrictions. If no conversion route works, explain the missing prerequisite rather than claiming success. Do not send the PDF to an external service without authorization.
-
-4. Verify that the converter succeeded and the output contains actual extracted text, not just whitespace. For scanned/image-only or otherwise unextractable PDFs, explain that OCR may be needed. If conversion fails, report the relevant error and do not claim success.
-5. Return the output path or a clickable file link when available. Keep the final response brief.
+   If uv is unavailable, use an existing environment only after checking that its Python can import both `markitdown` and `pdfminer`. Otherwise, where permitted, create an isolated virtual environment and install `"markitdown[pdf]" pdfminer-six` with that environment's pip. Run the validator with that same Python, then its MarkItDown executable. Inline script metadata is not installed automatically by plain Python. Do not modify global packages, bypass network restrictions or send the PDF to an external service without authorization. If no route works, explain the missing prerequisite.
+5. Check the converter's exit status and verify that the output contains actual extracted text, not just whitespace. For scanned, image-only or unextractable PDFs, explain that OCR may be needed. Never claim success after a failed validation/conversion or empty extraction.
+6. Return the actual output path or clickable file link. Keep the final response brief.

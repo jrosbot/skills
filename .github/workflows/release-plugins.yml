@@ -64,7 +64,7 @@ jobs:
           fi
       - name: Test PDF conversion
         if: ${{ hashFiles('tests/test_pdf_to_markdown.py') != '' }}
-        run: uv run --no-project --python 3.12 --with "markitdown[pdf]" python -m unittest discover -s tests -p test_pdf_to_markdown.py -v
+        run: uv run --no-project --python 3.12 python -m unittest discover -s tests -p test_pdf_to_markdown.py -v
       - name: Build every plugin
         shell: bash
         run: |

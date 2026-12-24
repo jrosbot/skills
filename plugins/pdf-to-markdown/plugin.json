@@ -24,7 +24,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "Initial release. Convert accessible, text-based PDFs to Markdown with MarkItDown, check runtime prerequisites, avoid overwriting existing files, and verify extracted text."
+        "release_notes": "Declare validator dependencies explicitly in inline script metadata and invoke MarkItDown through uvx with its PDF extra. Verify both commands in isolated uv environments without preinstalled converter dependencies."
       },
       "review": {
         "prompts": [
@@ -39,5 +39,5 @@
   },
   "name": "pdf-to-markdown",
   "repository": "https://github.com/jrosbot/skills",
-  "version": "1.0.0"
+  "version": "1.0.1"
 }

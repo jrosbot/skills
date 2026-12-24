@@ -31,7 +31,7 @@ jobs:
         with:
           version: "0.13.5"
       - name: Test real PDF conversions
-        run: uv run --no-project --python 3.12 --with "markitdown[pdf]" python -m unittest discover -s tests -p test_pdf_to_markdown.py -v
+        run: uv run --no-project --python 3.12 python -m unittest discover -s tests -p test_pdf_to_markdown.py -v
       - name: Build complete plugin ZIP
         if: ${{ hashFiles('.agents/skills/convert-pdf-to-markdown/assets/icon.png') != '' }}
         run: uv run --project tools/plugin-builder build-plugin pdf-to-markdown

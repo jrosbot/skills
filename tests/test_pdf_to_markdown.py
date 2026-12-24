@@ -2,8 +2,8 @@
 
 from pathlib import Path
 import shutil
+import os
 import subprocess
-import sys
 import tempfile
 import unittest
 
@@ -32,9 +32,17 @@ def pdf(text=None):
 class Conversion(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.converter = shutil.which("markitdown")
-        if cls.converter is None:
-            raise RuntimeError("Run via uv with markitdown[pdf] installed")
+        cls.uv = shutil.which("uv")
+        cls.uvx = shutil.which("uvx")
+        if cls.uv is None or cls.uvx is None:
+            raise RuntimeError("Integration checks require uv and uvx")
+        isolated = tempfile.TemporaryDirectory(prefix="pdf2md-dependencies-")
+        cls.addClassCleanup(isolated.cleanup)
+        cls.env = os.environ.copy()
+        for key in ("PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV"):
+            cls.env.pop(key, None)
+        cls.env["UV_CACHE_DIR"] = str(Path(isolated.name) / "cache")
+        cls.env["UV_TOOL_DIR"] = str(Path(isolated.name) / "tools")
 
     def convert(self, data):
         directory = tempfile.TemporaryDirectory()
@@ -44,12 +52,12 @@ class Conversion(unittest.TestCase):
         source, output = root / "input document.pdf", root / "output document.md"
         source.write_bytes(data)
         validator = Path(__file__).resolve().parents[1] / ".agents/skills/convert-pdf-to-markdown/scripts/check_pdf.py"
-        validation = subprocess.run([sys.executable, str(validator), str(source)], text=True, capture_output=True, timeout=30)
+        validation = subprocess.run([self.uv, "run", "--no-project", "--script", str(validator), str(source)], env=self.env, text=True, capture_output=True, timeout=120)
         if validation.returncode:
             return validation, output
         result = subprocess.run(
-            [self.converter, str(source), "-o", str(output)],
-            text=True, capture_output=True, timeout=90,
+            [self.uvx, "--from", "markitdown[pdf]", "markitdown", str(source), "-o", str(output)],
+            env=self.env, text=True, capture_output=True, timeout=180,
         )
         return result, output
 
