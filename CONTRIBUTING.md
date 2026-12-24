@@ -15,7 +15,7 @@ Local `.agents/` and `.claude/` folders are ignored by this repository's `.gitig
 
 Keep the skill directory name and `SKILL.md` frontmatter name aligned. Resolve bundled resources relative to the installed skill directory rather than the repository root.
 
-Declare a bundled script's external Python dependencies explicitly. The PDF validator uses PEP 723 inline metadata and `uv run --script`; conversion uses `uvx --from "markitdown[pdf]" markitdown`. Installation through `gh skill` copies these resources with the skill.
+Declare a bundled script's external Python dependencies explicitly. The PDF validator uses `uv run --no-project --with pdfminer-six python <skill>/scripts/check_pdf.py <input.pdf>`; conversion uses `uvx --from "markitdown[pdf]" markitdown`. Keep dependencies explicit in the commands rather than inline script metadata. Installation through `gh skill` copies these resources with the skill.
 
 Keep the root and plugin READMEs focused on installation, usage, requirements and downloads. Put development, testing and release procedures in this guide.
 
@@ -60,7 +60,7 @@ Use `--draft` only for an explicitly incomplete preparation archive. See [the he
 3. Run **Actions → Prepare plugin release → Run workflow** with a new bundle tag. The workflow discovers every `plugins/*/plugin.json`, builds all ZIPs, computes `SHA256SUMS` and attaches them to a draft GitHub Release.
 4. Review the draft and publish it when authorized. The workflow's explicit `publish` input controls publication; its default is false.
 
-A request committed to `.github/plugin-release.json` also triggers preparation from `main`. Its `tag` selects the bundle version and `publish` controls whether the draft becomes public. A new version tag pushed to the repository also prepares a draft.
+A request committed to `.github/plugin-release.json` also triggers preparation from `main`. Its `tag` selects the bundle version and `publish` controls whether the draft becomes public. A new version tag pushed to the repository also prepares a draft. To rebuild an existing draft after a source change, increment the request's `revision`; the workflow builds from that triggering commit and updates the draft target.
 
 Failed builds prevent release creation. Reruns can replace assets on an existing draft; the workflow refuses to alter published releases. Preserve older releases and publish fixes under a new version. The packaging helper has no separate release.
 

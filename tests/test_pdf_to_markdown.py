@@ -52,7 +52,7 @@ class Conversion(unittest.TestCase):
         source, output = root / "input document.pdf", root / "output document.md"
         source.write_bytes(data)
         validator = Path(__file__).resolve().parents[1] / "skills/convert-pdf-to-markdown/scripts/check_pdf.py"
-        validation = subprocess.run([self.uv, "run", "--no-project", "--script", str(validator), str(source)], env=self.env, text=True, capture_output=True, timeout=120)
+        validation = subprocess.run([self.uv, "run", "--no-project", "--with", "pdfminer-six", "python", str(validator), str(source)], env=self.env, text=True, capture_output=True, timeout=120)
         if validation.returncode:
             return validation, output
         result = subprocess.run(

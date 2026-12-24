@@ -96,6 +96,7 @@ jobs:
           fi
           state=$(gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft')
           [[ "$state" == "true" ]] || { echo "Refusing to replace assets on a published release."; exit 1; }
+          gh release edit "$RELEASE_TAG" --target "$GITHUB_SHA"
           gh release upload "$RELEASE_TAG" dist/*.zip dist/SHA256SUMS --clobber
           gh release view "$RELEASE_TAG" --json url --jq '.url' >> "$GITHUB_STEP_SUMMARY"
       - name: Publish requested GitHub Release

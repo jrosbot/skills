@@ -24,7 +24,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "Declare validator dependencies explicitly in inline script metadata and invoke MarkItDown through uvx with its PDF extra. Verify both commands in isolated uv environments without preinstalled converter dependencies."
+        "release_notes": "Request the validator dependency explicitly with uv run --with pdfminer-six and MarkItDown's PDF extra with uvx --from markitdown[pdf]. Test both commands in isolated environments without preinstalled converter dependencies."
       },
       "review": {
         "prompts": [

@@ -1,8 +1,3 @@
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["pdfminer-six"]
-# ///
-
 """Check that a PDF has a readable document structure before conversion."""
 
 import argparse
