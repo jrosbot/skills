@@ -1,27 +1,43 @@
-# skills
+# Skills
 
-Source repository for developing and distributing skills. Skills live in `skills/<name>/`; plugin definitions live in [plugins/](plugins/); packaging tooling lives in [tools/plugin-builder/](tools/plugin-builder/).
+Agent skills from The ducks in a row for everyday tasks.
 
-Install a skill into your project:
+## Available skills
+
+| Skill | What it does |
+| --- | --- |
+| [Convert PDF to Markdown](skills/convert-pdf-to-markdown/SKILL.md) | Converts a text-based PDF into a Markdown file. |
+
+## Install a skill into your project
+
+With GitHub CLI and its `gh skill` command:
 
 ```bash
 gh skill install jrosbot/skills convert-pdf-to-markdown@main
 ```
 
-Install it for Codex across projects:
+These examples install the current source from `main`.
+
+To make the skill available to Codex across your projects:
 
 ```bash
 gh skill install jrosbot/skills convert-pdf-to-markdown@main --agent codex --scope user
 ```
 
-Install every skill with `--all`, or select another host with `--agent`. After release 1.0.1 is published, omit `@main` to use the latest release, or pin it with `--pin v1.0.1`. Version 1.0.0 used the older hidden source layout.
+Choose another supported agent with `--agent`, or use `--all` to install every available skill.
 
-`skills/` is the canonical distributable source. You can add `.agents/` and `.claude/` to your project's `.gitignore` if you want to keep local skill installations and host-specific configuration out of version control.
+## Use a skill
 
-Build a plugin ZIP:
+Ask your agent to convert a PDF it can access:
 
-```bash
-uv run --project tools/plugin-builder build-plugin pdf-to-markdown
-```
+> Convert this PDF to Markdown and save the result as notes.md.
 
-The internal packaging helper can also run through `uvx --from "git+https://github.com/jrosbot/skills.git#subdirectory=tools/plugin-builder" build-plugin pdf-to-markdown`. Plugin ZIPs are distributed as [GitHub Release assets](https://github.com/jrosbot/skills/releases).
+Convert PDF to Markdown requires a compatible code execution environment with [uv](https://docs.astral.sh/uv/). Its conversion dependencies are installed in isolated environments when needed, subject to your environment's network and installation permissions. Scanned or image-only PDFs may require OCR.
+
+## Plugin downloads
+
+For a ZIP you can upload to OpenAI Platform, see the [plugin downloads](plugins/). Download the named plugin ZIP asset from a release.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to develop skills, run checks or prepare plugin releases.
