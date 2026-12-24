@@ -7,6 +7,7 @@ Agent skills from The ducks in a row for everyday tasks.
 | Skill | What it does |
 | --- | --- |
 | [Convert PDF to Markdown](skills/convert-pdf-to-markdown/SKILL.md) | Converts a text-based PDF into a Markdown file. |
+| [Record Plugin Demo](skills/record-plugin-demo/SKILL.md) | Records a real plugin demo for review and uploads the video only after you approve it. |
 
 ## Install a skill into your project
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Record Plugin Demo"
+  short_description: "Record real demos and request approval before upload"
+  default_prompt: "Use $record-plugin-demo to record this release, let me review the video, and upload it only after I approve."
