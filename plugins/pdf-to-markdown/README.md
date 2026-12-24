@@ -1,6 +1,6 @@
 # Convert PDF to Markdown
 
-Download the upload-ready plugin bundle: [pdf-to-markdown-1.0.0.zip](https://github.com/jrosbot/skills/releases/download/v1.0.0/pdf-to-markdown-1.0.0.zip). See [GitHub Release v1.0.0](https://github.com/jrosbot/skills/releases/tag/v1.0.0) for its checksum. Use the named plugin asset, rather than GitHub's automatic source archives.
+The 1.0.1 plugin bundle is being prepared as a draft release. The latest published asset is [pdf-to-markdown-1.0.0.zip](https://github.com/jrosbot/skills/releases/download/v1.0.0/pdf-to-markdown-1.0.0.zip). Use the named plugin asset rather than GitHub's automatic source archives.
 
 Convert accessible, text-based PDFs to Markdown with MarkItDown. Requires a compatible command execution environment and either an installed converter or permission to download its Python dependencies. Image-only PDFs can require OCR; this skill does not provide an OCR service.
 
@@ -19,9 +19,9 @@ Run from the repository root:
 uv run --project tools/plugin-builder build-plugin pdf-to-markdown
 ```
 
-The ZIP includes the portable manifest, a synchronized generated compatibility manifest, the original icon and the shared skill. The build refuses missing icons and existing output files. It never uploads or publishes anything.
+The ZIP includes the portable manifest, a synchronized generated compatibility manifest, the icon and the shared skill. The build refuses missing icons and existing output files. It never uploads or publishes anything.
 
-Until the original icon is available, a clearly named preparation archive can be generated with:
+For incomplete future packages with an icon still missing, a clearly named preparation archive can be generated with:
 
 ```bash
 uv run --project tools/plugin-builder build-plugin pdf-to-markdown --draft
@@ -29,7 +29,7 @@ uv run --project tools/plugin-builder build-plugin pdf-to-markdown --draft
 
 Draft mode omits references to missing assets. It does not substitute a different icon or make the package ready for submission.
 
-## Original PDF2MD icon
+## Shared PDF2MD icon
 
 The icon is a cleaned derivative of the PDF2MD artwork supplied by the creator, using the accepted white-background variant. Attempts to remove the checkerboard introduced edge artifacts; the final asset uses a clean opaque white background. It is a verified 1254 × 1254 RGB PNG (820,950 bytes), stored once at `skills/convert-pdf-to-markdown/assets/icon.png`. The plugin references the same file at `./skills/convert-pdf-to-markdown/assets/icon.png` inside its ZIP. No second source copy is maintained.
 
@@ -48,4 +48,8 @@ The current official submission documentation says skills-only metadata validati
 
 Reference: <https://developers.openai.com/plugins/deploy/submission>.
 
-The complete 1.0.0 ZIP has been built and structurally inspected. Real converter tests pass: text PDF with spaces in file paths, empty PDF, and rejection of malformed PDF before conversion. End-to-end agent behavior in the intended host, verified publisher/domain and applicable platform checks remain separate. ZIP construction validates local structural checks and archive contents, not remote website content, legal sufficiency or approval by OpenAI. The installed plugin has not been updated by this repository save.
+The complete 1.0.1 ZIP has been built and structurally inspected. Real converter tests pass: text PDF with spaces in file paths, empty PDF, and rejection of malformed PDF before conversion. End-to-end agent behavior in the intended host, verified publisher/domain and applicable platform checks remain separate. ZIP construction validates local structural checks and archive contents, not remote website content, legal sufficiency or approval by OpenAI. The installed plugin has not been updated by this repository save.
+
+## Runtime dependencies
+
+The validator declares `pdfminer-six` in PEP 723 inline metadata and runs with `uv run --script`. Conversion uses `uvx --from "markitdown[pdf]" markitdown`. Each command resolves its own isolated dependencies; the packaging helper remains standard-library-only. CI uses an empty uv cache and tool directory for these commands rather than preinstalling converter dependencies.

@@ -2,19 +2,19 @@
 
 Source repository for developing and distributing skills. Skills live in `skills/<name>/`; plugin definitions live in [plugins/](plugins/); packaging tooling lives in [tools/plugin-builder/](tools/plugin-builder/).
 
-Install a skill from another project:
+Install a skill into your project:
 
 ```bash
-gh skill install jrosbot/skills convert-pdf-to-markdown
+gh skill install jrosbot/skills convert-pdf-to-markdown@main
 ```
 
 Install it for Codex across projects:
 
 ```bash
-gh skill install jrosbot/skills convert-pdf-to-markdown --agent codex --scope user
+gh skill install jrosbot/skills convert-pdf-to-markdown@main --agent codex --scope user
 ```
 
-Install every skill with `--all`, or select another host with `--agent`. Pin a release with `--pin v1.0.1`.
+Install every skill with `--all`, or select another host with `--agent`. After release 1.0.1 is published, omit `@main` to use the latest release, or pin it with `--pin v1.0.1`. Version 1.0.0 used the older hidden source layout.
 
 `skills/` is the canonical distributable source. Local `.agents/` and `.claude/` folders are ignored by Git and can hold host-specific installations and configuration while developing; they are not the source catalog.
 

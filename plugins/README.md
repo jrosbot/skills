@@ -4,7 +4,7 @@ Versioned plugin source and publication metadata. Shared skills stay in `skills/
 
 | Plugin | Version | State | Download |
 | --- | --- | --- | --- |
-| [Convert PDF to Markdown](pdf-to-markdown/) | 1.0.0 | GitHub Release published; OpenAI submission pending | [pdf-to-markdown-1.0.0.zip](https://github.com/jrosbot/skills/releases/download/v1.0.0/pdf-to-markdown-1.0.0.zip) |
+| [Convert PDF to Markdown](pdf-to-markdown/) | 1.0.1 | Draft release; publication pending | [Published 1.0.0 ZIP](https://github.com/jrosbot/skills/releases/download/v1.0.0/pdf-to-markdown-1.0.0.zip) |
 
 Build with uv:
 
@@ -16,7 +16,7 @@ Every plugin directory contains its portable `plugin.json`, a `build.json` mappi
 
 ## GitHub Release assets
 
-Run **Actions → Prepare plugin release → Run workflow**, choosing a bundle tag such as `v1.0.0`. Version tags pushed to the repository also run this workflow. It tests PDF conversion, discovers every `plugins/*/plugin.json`, builds all complete plugin ZIPs and attaches them plus `SHA256SUMS` to a **draft GitHub Release**. A failed build prevents release creation. The helper has no separate release.
+Run **Actions → Prepare plugin release → Run workflow**, choosing a bundle tag such as `v1.0.1`. Version tags pushed to the repository also run this workflow. It tests PDF conversion, discovers every `plugins/*/plugin.json`, builds all complete plugin ZIPs and attaches them plus `SHA256SUMS` to a **draft GitHub Release**. A failed build prevents release creation. The helper has no separate release.
 
 The files are release assets, rather than temporary workflow artifacts. By default the workflow keeps the release as a draft. The explicit `publish` input publishes it after all assets are attached. Reruns can replace assets on the same draft; published releases are protected from modification.
 
