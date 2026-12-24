@@ -13,3 +13,9 @@ uv run --project tools/plugin-builder build-plugin pdf-to-markdown
 ```
 
 Every plugin directory contains its portable `plugin.json`, a `build.json` mapping to the shared skills, and any plugin-specific assets. Shared icons live with their skill and are referenced at their packaged `./skills/<name>/assets/` path. The compatibility manifest and `skills/` in the ZIP are generated; do not maintain a second copy.
+
+## GitHub Release assets
+
+Run **Actions → Prepare plugin release → Run workflow**, choosing a bundle tag such as `v1.0.0`. Version tags pushed to the repository also run this workflow. It tests PDF conversion, discovers every `plugins/*/plugin.json`, builds all complete plugin ZIPs and attaches them plus `SHA256SUMS` to a **draft GitHub Release**. A failed build prevents release creation. The helper has no separate release.
+
+The files are release assets, rather than temporary workflow artifacts. Publishing the draft is a separate action. Reruns can replace assets on the same draft; published releases are protected from modification.
