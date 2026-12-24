@@ -2,9 +2,9 @@
 
 Versioned plugin source and publication metadata. Shared skills stay in `.agents/skills/`; the packaging tool copies them into each distributable ZIP. Generated archives belong in `dist/` or GitHub Releases, not in Git source.
 
-| Plugin | Version | State |
-| --- | --- | --- |
-| [Convert PDF to Markdown](pdf-to-markdown/) | 1.0.0 | 1.0.0 ZIP prepared; platform submission pending |
+| Plugin | Version | State | Download |
+| --- | --- | --- | --- |
+| [Convert PDF to Markdown](pdf-to-markdown/) | 1.0.0 | GitHub Release published; OpenAI submission pending | [pdf-to-markdown-1.0.0.zip](https://github.com/jrosbot/skills/releases/download/v1.0.0/pdf-to-markdown-1.0.0.zip) |
 
 Build with uv:
 

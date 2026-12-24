@@ -1,5 +1,7 @@
 # Convert PDF to Markdown
 
+Download the upload-ready plugin bundle: [pdf-to-markdown-1.0.0.zip](https://github.com/jrosbot/skills/releases/download/v1.0.0/pdf-to-markdown-1.0.0.zip). See [GitHub Release v1.0.0](https://github.com/jrosbot/skills/releases/tag/v1.0.0) for its checksum. Use the named plugin asset, rather than GitHub's automatic source archives.
+
 Convert accessible, text-based PDFs to Markdown with MarkItDown. Requires a compatible command execution environment and either an installed converter or permission to download its Python dependencies. Image-only PDFs can require OCR; this skill does not provide an OCR service.
 
 ## Source and packaging

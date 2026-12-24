@@ -35,4 +35,4 @@ The archive contains both synchronized manifests, the shared skill and its origi
 - ZIP size: 625,932 bytes. SHA-256: `6f52ada194a595b9ee619527ee22e23690c3803b396c85d28f4aa979e4a62178`.
 - Verified publisher/domain and applicable platform checks: not completed here.
 
-The distributable archive is prepared. No GitHub Release, OpenAI submission or publication has been performed. Portal validation, identity verification and authorized attestations still apply.
+The distributable archive is published as an asset of [GitHub Release v1.0.0](https://github.com/jrosbot/skills/releases/tag/v1.0.0). [Download pdf-to-markdown-1.0.0.zip](https://github.com/jrosbot/skills/releases/download/v1.0.0/pdf-to-markdown-1.0.0.zip). The release workflow rebuilt the archive and its SHA-256 matches the inspected package above. No OpenAI submission or publication has been performed. Portal validation, identity verification and authorized attestations still apply.
