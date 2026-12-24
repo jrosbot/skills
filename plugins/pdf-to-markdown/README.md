@@ -4,9 +4,9 @@ Convert a text-based PDF into a Markdown file you can save and edit.
 
 ## Download the plugin
 
-[pdf-to-markdown-1.0.0.zip](https://github.com/jrosbot/skills/releases/download/v1.0.0/pdf-to-markdown-1.0.0.zip)
+[pdf-to-markdown-1.0.1.zip](https://github.com/jrosbot/skills/releases/download/v1.0.1/pdf-to-markdown-1.0.1.zip)
 
-Download this asset to upload the plugin to OpenAI Platform. The [release page](https://github.com/jrosbot/skills/releases/tag/v1.0.0) includes its checksum. Platform submission and publication are separate steps.
+Download this asset to upload the plugin to OpenAI Platform. The [release page](https://github.com/jrosbot/skills/releases/tag/v1.0.1) includes its checksum. Platform submission and publication are separate steps.
 
 ## Install the standalone skill
 
