@@ -2,6 +2,8 @@
 
 ## Changes
 
+- Resize the shared plugin icon to 1024 × 1024 pixels (553,470 bytes) and enforce the upload portal's 1024-pixel / 1 MiB limits in the builder.
+
 - Request the PDF validator's dependency explicitly in its command: `uv run --no-project --with pdfminer-six python ...`.
 - Keep the validator as plain Python, without inline dependency metadata. Execute conversion with `uvx --from "markitdown[pdf]" markitdown`. Both commands provision isolated dependencies instead of assuming global packages exist.
 - Store distributable source at `skills/convert-pdf-to-markdown/` for automatic `gh skill install` discovery.

@@ -28,8 +28,8 @@ def check_png(data):
     if len(data) < 33 or data[:8] != b'\x89PNG\r\n\x1a\n' or data[12:16] != b'IHDR':
         raise ValueError('The selected icon must be a PNG')
     width, height = struct.unpack('>II', data[16:24])
-    if width != height or not 256 <= width <= 4096 or len(data) > 5 * 1024 * 1024:
-        raise ValueError('Icon must be square, 256–4096 px and at most 5 MiB')
+    if width != height or not 256 <= width <= 1024 or len(data) > 1024 * 1024:
+        raise ValueError('Icon must be square, 256–1024 px and at most 1 MiB')
 
 
 def build(name, destination, icon=None, draft=False, repo=None):
