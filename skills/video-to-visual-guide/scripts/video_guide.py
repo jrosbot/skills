@@ -238,6 +238,60 @@ def prepare(args):
     print(output)
 
 
+def prepare_browser(args):
+    """Use the browser-exported transcript and authorized chapter previews, without media download."""
+    url = youtube_url(args.source)
+    duration = float(args.duration)
+    if not math.isfinite(duration) or duration <= 0:
+        raise ValueError("Video duration must be finite and positive.")
+    raw = Path(args.transcript).read_text(encoding="utf-8-sig")
+    metadata = dict(re.findall(r"^(Video ID|Language|Captions): (.+)$", raw, re.M))
+    if metadata.get("Video ID") != parse_qs(urlparse(url).query)["v"][0]:
+        raise ValueError("Transcript video ID does not match the source URL.")
+    cues = []
+    for match in re.finditer(r"^\[((?:\d+:)?\d{1,2}:\d{2})\] (.+)$", raw, re.M):
+        t = 0
+        for part in match[1].split(":"):
+            t = t * 60 + int(part)
+        cues.append({"start": t, "end": t, "text": match[2]})
+    cues = validate_segments(cues, duration)
+    if not cues:
+        raise ValueError("No timed captions in browser export.")
+    # Keep words and source order but group short captions into readable 15s blocks.
+    grouped = []
+    for cue in cues:
+        if grouped and cue["start"] // 15 == grouped[-1]["start"] // 15:
+            grouped[-1]["text"] += " " + cue["text"]
+            grouped[-1]["end"] = cue["end"]
+        else:
+            grouped.append(dict(cue))
+    previews = []
+    if args.previews:
+        index = Path(args.previews).resolve(strict=True)
+        for item in json.loads(index.read_text(encoding="utf-8")):
+            t = float(item["timestamp"])
+            if not math.isfinite(t) or not 0 <= t < duration:
+                raise ValueError("Preview timestamp outside video duration.")
+            path = (index.parent / item["file"]).resolve(strict=True)
+            data = path.read_bytes()
+            if not data.startswith(b"\xff\xd8") or not data.endswith(b"\xff\xd9"):
+                raise ValueError("Chapter previews must be complete JPEG files.")
+            previews.append({"timestamp": t, "file": str(path)})
+    if len({x["timestamp"] for x in previews}) != len(previews):
+        raise ValueError("Preview timestamps must be unique.")
+    work = Path(args.work).resolve()
+    work.mkdir(parents=True, exist_ok=True)
+    if any(work.iterdir()):
+        raise ValueError("Choose a fresh empty work directory.")
+    manifest = {"schema": 1, "title": args.title, "source_url": url, "video": None,
+                "duration": duration, "transcript_source": "YouTube browser export (" + metadata.get("Captions", "unclassified") + ")",
+                "language": metadata.get("Language", "unspecified"), "segments": grouped,
+                "previews": previews}
+    output = work / "manifest.json"
+    output.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(output)
+
+
 def fmt_time(t):
     t = int(t)
     hours, seconds_left = divmod(t, 3600)
@@ -314,10 +368,11 @@ def render(args):
     manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
     if manifest.get("schema") != 1:
         raise ValueError("Unsupported manifest schema.")
-    video = Path(manifest["video"]).resolve(strict=True)
-    duration = probe(video)
-    if abs(duration - float(manifest["duration"])) > 0.2:
-        raise ValueError("Video duration differs from prepared manifest.")
+    video = Path(manifest["video"]).resolve(strict=True) if manifest.get("video") else None
+    duration = probe(video) if video else float(manifest["duration"])
+    if not math.isfinite(duration) or duration <= 0 or abs(duration - float(manifest["duration"])) > 0.2:
+        raise ValueError("Invalid duration or video differs from prepared manifest.")
+    previews = {float(item["timestamp"]): Path(item["file"]) for item in manifest.get("previews", [])}
     source = youtube_url(manifest["source_url"]) if manifest.get("source_url") else None
     segments = validate_segments(manifest["segments"], duration)
     moments = moment_list(args.moments, duration)
@@ -328,6 +383,15 @@ def render(args):
     cache = {}
     def picture(t, caption):
         key = round(t, 3)
+        if video is None:
+            path = previews.get(t)
+            if path is None:
+                return ""
+            data = path.read_bytes()
+            if not data.startswith(b"\xff\xd8") or not data.endswith(b"\xff\xd9"):
+                raise ValueError("Invalid JPEG preview.")
+            src = "data:image/jpeg;base64," + base64.b64encode(data).decode("ascii")
+            return f'<figure><img src="{src}" alt="YouTube chapter preview at {esc(fmt_time(t))}"><figcaption>YouTube chapter preview · {timestamp_link(t, source)} · nearby frame, not exact capture</figcaption></figure>'
         if key not in cache:
             cache[key] = frame(video, key, args.width)
         data, actual = cache[key]
@@ -351,11 +415,20 @@ def render(args):
         for m in items:
             t = m["timestamp"]
             key_html += f'<article class="moment"><h3>{timestamp_link(t,source)} · {esc(m["title"])}</h3><p>{esc(m["summary"])}</p>{picture(t,"Key moment frame")}</article>'
-        sections.append(f'<section id="{anchor}"><h2>{esc(stamp)} – {esc(fmt_time(end))}</h2><div class="columns">{picture(sample,"Representative frame")}<div aria-label="Transcript">{transcript}</div></div>{key_html}</section>')
+        if video:
+            body = f'<div class="columns">{picture(sample,"Representative frame")}<div aria-label="Transcript">{transcript}</div></div>{key_html}'
+        else:
+            used = {m["timestamp"] for m in items}
+            other_previews = "".join(picture(t, "Chapter preview") for t in sorted(previews) if start <= t < end and t not in used)
+            body = key_html + other_previews + f'<div aria-label="Transcript">{transcript}</div>'
+        sections.append(f'<section id="{anchor}"><h2>{esc(stamp)} – {esc(fmt_time(end))}</h2>{body}</section>')
     source_html = f'<p><a href="{esc(source)}">Open source video</a></p>' if source else ""
-    kind = "Curated key moments and full chronological transcript" if moments else "Chronological guide (representative frames; no curated key moments)"
+    kind = "Curated key moments and full chronological transcript" if moments else "Chronological guide"
+    chapter_nav = "".join(f'<li><a href="#minute-{int(m["timestamp"]//60)}">{esc(fmt_time(m["timestamp"]))} · {esc(m["title"])}</a></li>' for m in moments)
+    navigation = (f'<strong>Key moments</strong><ol>{chapter_nav}</ol><details><summary>Every minute</summary><ol>{"".join(nav)}</ol></details>' if moments else f'<strong>Timeline</strong><ol>{"".join(nav)}</ol>')
+    provenance = "Frames and transcript are from the supplied video." if video else "Visuals are YouTube chapter previews, not full-resolution captured video frames. No video or audio was downloaded."
     content = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(manifest['title'])}</title><style>{CSS}</style></head>
-<body><header><h1>{esc(manifest['title'])}</h1><p>{esc(kind)}</p><p class="meta">Duration {fmt_time(duration)} · {esc(manifest['transcript_source'])} · Language: {esc(manifest['language'])} · {len(moments)} key moments</p>{source_html}</header><div class="layout"><nav aria-label="Timeline"><strong>Timeline</strong><ol>{''.join(nav)}</ol></nav><main>{''.join(sections)}</main></div><footer>Frames and transcript are from the supplied video. Transcription may contain errors; verify against the source.</footer></body></html>"""
+<body><header><h1>{esc(manifest['title'])}</h1><p>{esc(kind)}</p><p class="meta">Duration {fmt_time(duration)} · {esc(manifest['transcript_source'])} · Language: {esc(manifest['language'])} · {len(moments)} key moments</p>{source_html}</header><div class="layout"><nav aria-label="Timeline">{navigation}</nav><main>{''.join(sections)}</main></div><footer>{esc(provenance)} Transcription may contain errors; verify against the source.</footer></body></html>"""
     output.parent.mkdir(parents=True, exist_ok=True)
     # Exclusive create protects an existing output even if another run races.
     with output.open("x", encoding="utf-8") as file:
@@ -377,6 +450,14 @@ def main(argv=None):
     p.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     p.add_argument("--compute-type", default="int8")
     p.set_defaults(handler=prepare)
+    b = commands.add_parser("prepare-browser")
+    b.add_argument("source")
+    b.add_argument("--transcript", required=True)
+    b.add_argument("--duration", required=True, type=float, help="Verified video duration in seconds")
+    b.add_argument("--title", required=True)
+    b.add_argument("--previews", help="JSON list of timestamp/file entries, JPEGs relative to index")
+    b.add_argument("--work", required=True)
+    b.set_defaults(handler=prepare_browser)
     r = commands.add_parser("render")
     r.add_argument("manifest")
     r.add_argument("--moments")
