@@ -101,7 +101,9 @@ class TestGuide(unittest.TestCase):
             assert json.loads(manifest.read_text())["transcript_source"] == "Supplied captions"
             moments = d / "moments.json"
             moments.write_text(json.dumps([{"timestamp": 61.0, "title": "Result <script>",
-                                            "summary": "A generated demonstration."}]))
+                                            "summary": "A generated demonstration."},
+                                            {"timestamp": 62.95, "title": "Final moment",
+                                             "summary": "Near the end of the video."}]))
             cmd = [sys.executable, str(SCRIPT), "render", str(manifest), "--output",
                    str(output), "--moments", str(moments)]
             subprocess.run(cmd, check=True)
@@ -109,7 +111,8 @@ class TestGuide(unittest.TestCase):
             parser = HTMLInspection()
             parser.feed(source)
             self.assertEqual(parser.ids, {"minute-0", "minute-1"})
-            self.assertEqual(len(parser.images), 3)
+            self.assertEqual(len(parser.images), 4)
+            self.assertIn("frame captured at 62.50s", source)
             self.assertTrue(all(i["src"].startswith("data:image/jpeg;base64,") and i["alt"] for i in parser.images))
             self.assertEqual(set(parser.links), {"#minute-0", "#minute-1"})
             self.assertFalse(parser.scripts)
