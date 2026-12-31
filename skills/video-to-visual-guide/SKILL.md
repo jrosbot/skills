@@ -25,7 +25,19 @@ Omit `--captions` if unavailable; when transcription is necessary, explicitly pr
 uv run --no-project --python 3.12 --with 'faster-whisper==1.2.1' --with 'av<19' python <skill>/scripts/video_guide.py prepare video.mp4 --work review --language ca
 ```
 
-For an authorized single YouTube video:
+### Browser transcript and chapter previews (no video download)
+
+When a connected browser exposes the YouTube transcript, prefer that route for a spoken video if the user may process it. Use the supported transcript-export capability if available; preserve the video ID and language headers. Read the duration from the visible player. When playback or authorized video download is unavailable, obtain permitted chapter-preview images from the visible chapter list, convert them locally to JPEG, and write `previews.json` as `[{"timestamp":800,"file":"previews/800.jpg"}]` (seconds, relative image path). Do not label previews as full-resolution frame captures or claim they are taken at the exact chapter timestamp. With no available previews, still produce the text guide and disclose the missing visuals. No audio or video stream is needed.
+
+```sh
+uv run --no-project python <skill>/scripts/video_guide.py prepare-browser "https://www.youtube.com/watch?v=VIDEO_ID" --transcript exported.txt --duration 8501 --title "Video title" --previews previews.json --work review
+```
+
+Omit `--previews` when unavailable. The supported browser export format includes `Video ID:`, `Language:`, `Captions:` and `[h:mm:ss] text` lines. The script verifies source ID and groups short cues into readable 15-second blocks without deleting spoken text. Use actual timestamps and select moments from the transcript and available chapter images; no need to download the video to render this manifest.
+
+### Authorized local media download
+
+For an authorized single YouTube video when the platform and rights holder permit downloading the video:
 
 ```sh
 uv run --no-project --python 3.12 --with yt-dlp --with 'faster-whisper==1.2.1' --with 'av<19' python <skill>/scripts/video_guide.py prepare "https://www.youtube.com/watch?v=VIDEO_ID" --authorized-youtube --work review --language en
@@ -53,6 +65,6 @@ Timestamps are seconds from the start, within the video duration. Write concise 
 uv run --no-project python <skill>/scripts/video_guide.py render review/manifest.json --moments review/moments.json --output guide.html
 ```
 
-If no semantic moments are supplied, omit `--moments`: the renderer still includes a representative frame and transcript in each minute, explicitly labelled as a chronological guide rather than a curated summary. With moments, additional timestamped screenshots and summaries appear inside their minute. Every minute remains present, including gaps in speech. For a web source, time links point to the source video; the document itself does not need internet.
+If no semantic moments are supplied, omit `--moments`: the renderer still includes a representative frame and transcript in each minute, explicitly labelled as a chronological guide rather than a curated summary. With moments, additional timestamped screenshots and summaries appear inside their minute. Every minute remains present, including gaps in speech. Browser-only exports embed only the available chapter previews at their associated times and never invent missing video frames. For a web source, time links point to the source video; the document itself does not need internet.
 
 Open the HTML and verify embedded JPEG images, anchor navigation, readable mobile width, timeline coverage and the source of the transcript. The renderer never embeds remote fonts, scripts, CSS or an actual video/audio stream. If the user asks for multiple URLs, make one guide per video with unique output names, and an index only if requested. Return the HTML file(s) in the requested location; never publish or share them with others without approval.
