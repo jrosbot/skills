@@ -127,5 +127,42 @@ class TestGuide(unittest.TestCase):
                 capture_output=True).returncode, 0)
 
 
+    @unittest.skipUnless(shutil.which("ffmpeg"), "FFmpeg required for JPEG fixture")
+    def test_browser_export_cli(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            transcript = root / "transcript.txt"
+            transcript.write_text("YouTube transcript\nVideo ID: 0123456789A\nLanguage: en\nCaptions: auto-generated\n\n"
+                                  "[0:00] First line.\n[0:00] Second line.\n[0:15] Next block.\n[1:01] Final minute.\n")
+            image = root / "preview.jpg"
+            subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=c=red:s=64x64", "-frames:v", "1", str(image)], check=True)
+            previews = root / "previews.json"
+            previews.write_text(json.dumps([{"timestamp": 0, "file": "preview.jpg"}]))
+            work = root / "work"
+            cmd = [sys.executable, str(SCRIPT), "prepare-browser", "https://youtu.be/0123456789A",
+                   "--transcript", str(transcript), "--duration", "63", "--title", "Test browser export",
+                   "--previews", str(previews), "--work", str(work)]
+            subprocess.run(cmd, check=True)
+            manifest = work / "manifest.json"
+            m = json.loads(manifest.read_text())
+            self.assertIsNone(m["video"])
+            self.assertEqual(len(m["segments"]), 3)
+            self.assertEqual(m["segments"][0]["text"], "First line. Second line.")
+            moments = root / "moments.json"
+            moments.write_text('[{"timestamp":0,"title":"First chapter","summary":"Test"}]')
+            output = root / "guide.html"
+            subprocess.run([sys.executable, str(SCRIPT), "render", str(manifest), "--moments", str(moments), "--output", str(output)], check=True)
+            text = output.read_text()
+            parser = HTMLInspection(); parser.feed(text)
+            self.assertEqual(parser.ids, {"minute-0", "minute-1"})
+            self.assertEqual(len(parser.images), 1)
+            self.assertIn("nearby frame, not exact capture", text)
+            self.assertIn("No video or audio was downloaded", text)
+            self.assertIn("First line. Second line.", text)
+            self.assertIn("https://www.youtube.com/watch?v=0123456789A&amp;t=61s", text)
+            cmd[3] = "https://youtu.be/ABCDEFGHIJK"
+            self.assertNotEqual(subprocess.run(cmd, capture_output=True).returncode, 0)
+
+
 if __name__ == "__main__":
     unittest.main()
