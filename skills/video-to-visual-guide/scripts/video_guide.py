@@ -267,13 +267,22 @@ def esc(x):
 
 def frame(video, t, width):
     check_binary("ffmpeg")
-    p = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.3f}", "-i", str(video),
-                        "-map", "0:V:0", "-frames:v", "1", "-vf", f"scale={width}:-2",
-                        "-q:v", "4", "-f", "image2pipe", "-vcodec", "mjpeg", "-"],
-                       capture_output=True, check=True)
-    if not p.stdout.startswith(b"\xff\xd8") or not p.stdout.endswith(b"\xff\xd9"):
-        raise ValueError(f"Unable to extract a complete frame at {fmt_time(t)}.")
-    return "data:image/jpeg;base64," + base64.b64encode(p.stdout).decode("ascii")
+    # Accurate seeking returns the next decoded frame, which can be absent near
+    # EOF (or beyond the video's visual track). Try earlier positions and keep
+    # the actual media timestamp rather than labelling an older frame as exact.
+    candidates = dict.fromkeys(max(0.0, t - offset) for offset in (0, 0.5, 1, 2, 5, 10, 30, 60, t))
+    for seek in candidates:
+        p = subprocess.run(["ffmpeg", "-v", "info", "-copyts", "-start_at_zero",
+                            "-ss", f"{seek:.3f}", "-i", str(video), "-map", "0:V:0",
+                            "-frames:v", "1", "-vf", f"showinfo,scale={width}:-2",
+                            "-q:v", "4", "-f", "image2pipe", "-vcodec", "mjpeg", "-"],
+                           capture_output=True)
+        timestamps = re.findall(rb"Parsed_showinfo[^\n]*?pts_time:([0-9.eE+\-]+)", p.stderr)
+        if p.returncode == 0 and p.stdout.startswith(b"\xff\xd8") and p.stdout.endswith(b"\xff\xd9") and timestamps:
+            actual = float(timestamps[0])
+            if math.isfinite(actual) and actual >= 0:
+                return "data:image/jpeg;base64," + base64.b64encode(p.stdout).decode("ascii"), actual
+    raise ValueError(f"Unable to extract a complete, timestamped frame near {fmt_time(t)}.")
 
 
 def timestamp_link(t, source_url):
@@ -321,7 +330,9 @@ def render(args):
         key = round(t, 3)
         if key not in cache:
             cache[key] = frame(video, key, args.width)
-        return f'<figure><img src="{cache[key]}" alt="Video frame at {esc(fmt_time(t))}"><figcaption>{esc(caption)} · {timestamp_link(t, source)}</figcaption></figure>'
+        data, actual = cache[key]
+        detail = f" · frame captured at {actual:.2f}s" if abs(actual - t) >= 0.05 else ""
+        return f'<figure><img src="{data}" alt="Video frame at {actual:.2f}s"><figcaption>{esc(caption)} · {timestamp_link(t, source)}{detail}</figcaption></figure>'
     nav, sections = [], []
     for i in range(total):
         start, end = i*60, min((i+1)*60, duration)
