@@ -29,6 +29,12 @@ uv run --no-project --python 3.12 python -m unittest discover -s tests -p test_p
 
 The tests provision isolated uv caches and tool directories. They exercise validation and conversion without preinstalling MarkItDown into the test runner.
 
+Run the video-guide checks (the integration test uses FFmpeg and ffprobe with an original synthetic silent video; no YouTube or model downloads):
+
+```bash
+uv run --no-project --python 3.12 python -m unittest discover -s tests -p test_video_to_visual_guide.py -v
+```
+
 To check local skill discovery without installing into this repository's agent folders, choose a fresh temporary destination:
 
 ```bash
