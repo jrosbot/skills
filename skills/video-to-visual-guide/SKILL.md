@@ -22,14 +22,16 @@ uv run --no-project python <skill>/scripts/video_guide.py prepare video.mp4 --wo
 Omit `--captions` if unavailable; when transcription is necessary, explicitly provision Faster-Whisper:
 
 ```sh
-uv run --no-project --python 3.12 --with faster-whisper python <skill>/scripts/video_guide.py prepare video.mp4 --work review --language ca
+uv run --no-project --python 3.12 --with 'faster-whisper==1.2.1' --with 'av<19' python <skill>/scripts/video_guide.py prepare video.mp4 --work review --language ca
 ```
 
 For an authorized single YouTube video:
 
 ```sh
-uv run --no-project --python 3.12 --with yt-dlp --with faster-whisper python <skill>/scripts/video_guide.py prepare "https://www.youtube.com/watch?v=VIDEO_ID" --authorized-youtube --work review --language en
+uv run --no-project --python 3.12 --with yt-dlp --with 'faster-whisper==1.2.1' --with 'av<19' python <skill>/scripts/video_guide.py prepare "https://www.youtube.com/watch?v=VIDEO_ID" --authorized-youtube --work review --language en
 ```
+
+The ASR commands pin a tested compatible runtime; Faster-Whisper 1.2.1 cannot decode file input with PyAV 19 (see [model choices](references/models.md)). If an existing SOCKS proxy requires it, add `--with socksio` without changing proxy settings.
 
 Omit `--language` if unknown; prefer original-language captions, not an automatically translated track. The script prefers manually authored captions, then original-language automatic captions; when no suitable captions exist it transcribes locally. Use `--model small` (multilingual CPU/int8 default) or `--model turbo` when quality and hardware justify it. `--device cuda --compute-type float16` is optional, only on a compatible GPU. Model weights may download from their published repository; check permission and available disk, RAM and accelerator. For cloud CPU-only environments, prefer a smaller model or the user's supplied captions. See [model choices](references/models.md) for alternatives. If acquisition or recognizer fails, report the actual problem; do not fabricate transcripts, timestamps or screenshots.
 
